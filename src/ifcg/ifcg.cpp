@@ -1,17 +1,17 @@
 #include "ifcg/ifcg.hpp"
 
+#include <algorithm>
 #include <stdexcept>
 
 namespace ifcg
 {
-    void framebuffer_size_callback(GLFWwindow* window, int width, int height);
-
     void key_callback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, int /*mods*/) {
         Engine::getInputHandler().handleKeyEvent(key, action);
     }
 
     std::unique_ptr<Engine> Engine::_instance = nullptr;
     double Engine::_frameTimeTarget = 0.0;
+    float Engine::_deltaTime = 0.0f;
     std::thread::id Engine::_mainThreadId;
     std::queue<std::function<void()>> Engine::_mainThreadQueue;
     std::mutex Engine::_mainThreadQueueMutex;
@@ -112,6 +112,10 @@ namespace ifcg
         }
     }
 
+    float Engine::getDeltaTime() {
+        return _deltaTime;
+    }
+
     bool Engine::isMainThread() {
         return std::this_thread::get_id() == _mainThreadId;
     }
@@ -137,13 +141,26 @@ namespace ifcg
         }
     }
 
+    void Engine::limitFrameRate(double frameStart) {
+        const double remaining = _frameTimeTarget - (glfwGetTime() - frameStart);
+        if (_frameTimeTarget > 0.0 && remaining > 0.0) {
+            std::this_thread::sleep_for(std::chrono::duration<double>(remaining));
+        }
+    }
+
     void Engine::loop(LoopConfig config) {
         if (!isMainThread()) {
             throw std::runtime_error("Engine::loop must run on the main/render thread.");
         }
 
+        double lastFrame = glfwGetTime();
+
         while (!_window->shouldClose())
         {
+            const double frameStart = glfwGetTime();
+            _deltaTime = static_cast<float>(std::min(frameStart - lastFrame, _maxDeltaTime));
+            lastFrame = frameStart;
+
             processMainThreadTasks();
 
             config.beforeInputs();
@@ -158,26 +175,13 @@ namespace ifcg
             processMainThreadTasks();
             config.loopBody();
 
-            _renderer->getCamera().inputs(_window->getGLFWwindow());
+            _renderer->getCamera().inputs(_window->getGLFWwindow(), _deltaTime);
             _renderer->render();
             _renderer->swapBuffer();
             
             config.afterRender();
 
-            double startTime = glfwGetTime();
-            if (_frameTimeTarget > 0.0)
-            {
-                double endTime = glfwGetTime();
-                double frameDuration = endTime - startTime;
-                if (frameDuration < _frameTimeTarget)
-                {
-                    int sleepTimeMs = static_cast<int>((_frameTimeTarget - frameDuration) * 1000.0);
-                    if (sleepTimeMs > 0)
-                    {
-                        std::this_thread::sleep_for(std::chrono::milliseconds(sleepTimeMs));
-                    }
-                }
-            }
+            limitFrameRate(frameStart);
         }
         config.onExit();
     }
@@ -185,8 +189,14 @@ namespace ifcg
     void Engine::loopP(std::stop_token st, LoopConfig config) {
         glfwMakeContextCurrent(_window->getGLFWwindow());
 
+        double lastFrame = glfwGetTime();
+
         while (!_window->shouldClose() && !st.stop_requested())
         {
+            const double frameStart = glfwGetTime();
+            _deltaTime = static_cast<float>(std::min(frameStart - lastFrame, _maxDeltaTime));
+            lastFrame = frameStart;
+
             config.beforeInputs();
 
             _keys->processInput();
@@ -194,25 +204,12 @@ namespace ifcg
             config.afterInputs();
             _renderer->clearBuffer(1.0f, 1.0f, 1.0f, 1.0f);
             config.loopBody();
-            _renderer->getCamera().inputs(_window->getGLFWwindow());
+            _renderer->getCamera().inputs(_window->getGLFWwindow(), _deltaTime);
             _renderer->render();
             _renderer->swapBuffer();
             config.afterRender();
 
-            double startTime = glfwGetTime();
-            if (_frameTimeTarget > 0.0)
-            {
-                double endTime = glfwGetTime();
-                double frameDuration = endTime - startTime;
-                if (frameDuration < _frameTimeTarget)
-                {
-                    int sleepTimeMs = static_cast<int>((_frameTimeTarget - frameDuration) * 1000.0);
-                    if (sleepTimeMs > 0)
-                    {
-                        std::this_thread::sleep_for(std::chrono::milliseconds(sleepTimeMs));
-                    }
-                }
-            }
+            limitFrameRate(frameStart);
         }
         config.onExit();
     }

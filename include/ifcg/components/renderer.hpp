@@ -100,7 +100,7 @@ namespace ifcg
 		void setShader(std::shared_ptr<Shader> shader);
 		
 		/**
-		 * @brief Set the active camera for 3D rendering.
+		 * @brief Set the active camera. Without an explicit projection, it uses orthographic in 2D and perspective in 3D.
 		 * @param cam Pointer to the Camera object.
 		 */
 		void setCamera(std::shared_ptr<Camera> cam);
@@ -143,7 +143,10 @@ namespace ifcg
         // Pointer to the associated window for rendering context.    
         Window& _window;
 
-		float _fov = 90.0f;
+		// Projection of cameras that don't choose one, defined by setup2D/setup3D.
+		ProjectionMode _defaultProjection = ProjectionMode::Perspective;
+
+		float _fov = 60.0f;
 		float _nearPlane = 0.1f;
 		float _farPlane = 100.0f;
     };

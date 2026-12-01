@@ -12,7 +12,10 @@ namespace ifcg
     void Renderer::setup2D(const std::string& vertexPath, const std::string& fragmentPath) {
         _shader = std::make_shared<Shader>(vertexPath.c_str(), fragmentPath.c_str());
         _camera = std::make_shared<Camera>(_window.getWidth(), _window.getHeight());
+        _defaultProjection = ProjectionMode::Orthographic;
+        _camera->setDefaultProjection(_defaultProjection);
         _camera->setPosition(glm::vec3(0.0f, 0.0f, -0.5f));
+        _camera->setSpeed(300.0f);
 
         if (glIsEnabled(GL_DEPTH_TEST)) {
             glDisable(GL_DEPTH_TEST);
@@ -29,6 +32,8 @@ namespace ifcg
     void Renderer::setup3D(const std::string& vertexPath, const std::string& fragmentPath) {
         _shader = std::make_shared<Shader>(vertexPath.c_str(), fragmentPath.c_str());
         _camera = std::make_shared<Camera>(_window.getWidth(), _window.getHeight());
+        _defaultProjection = ProjectionMode::Perspective;
+        _camera->setDefaultProjection(_defaultProjection);
         _camera->setPosition(glm::vec3(0.0f, 0.0f, 5.0f));
 
         if (!glIsEnabled(GL_DEPTH_TEST)) {
@@ -71,6 +76,7 @@ namespace ifcg
         if (!_shader || !_camera) return;
 
         _shader->activate();
+        _camera->setViewport(_window.getWidth(), _window.getHeight());
         _camera->update(_fov, _nearPlane, _farPlane, _shader->id);
 
         for (const auto& mesh : _renderQueue)
@@ -113,5 +119,6 @@ namespace ifcg
     void Renderer::setCamera(std::shared_ptr<Camera> cam)
     {
         _camera = cam;
+        if (_camera) _camera->setDefaultProjection(_defaultProjection);
     }
 }

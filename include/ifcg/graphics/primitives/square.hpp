@@ -21,9 +21,11 @@ namespace ifcg
     public:
         /**
          * @brief Construct a new Square object.
+         * @param width Width in world units (pixels in 2D).
+         * @param height Height in world units (pixels in 2D).
          * @param shaderID Shader program ID to use for rendering.
          * @param texture Texture of the mesh (default: nullptr, uses vertex colors).
          */
-        Square(GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
+        Square(float width, float height, GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
     };
 }

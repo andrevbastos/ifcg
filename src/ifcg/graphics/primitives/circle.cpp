@@ -3,16 +3,16 @@
 
 namespace ifcg
 {
-    Circle::Circle(int precision, GLuint shaderID, std::shared_ptr<Texture> texture)
+    Circle::Circle(float radius, int precision, GLuint shaderID, std::shared_ptr<Texture> texture)
         : Mesh(
-            Circle::vertices(precision),
+            Circle::vertices(radius, precision),
             Circle::indices(precision),
             shaderID,
             GL_TRIANGLES,
             texture
         ) {}
 
-    std::vector<Vertex> Circle::vertices(int precision) {
+    std::vector<Vertex> Circle::vertices(float radius, int precision) {
         std::vector<Vertex> vertices;
         vertices.reserve(precision + 1);
         
@@ -43,7 +43,7 @@ namespace ifcg
                 default: r = 1; g = 0; b = q;
             }
 
-            vertices.push_back(Vertex{ x, y, 0.0f, r, g, b, 1.0f, 0.5f + 0.5f * x, 0.5f + 0.5f * y });
+            vertices.push_back(Vertex{ x * radius, y * radius, 0.0f, r, g, b, 1.0f, 0.5f + 0.5f * x, 0.5f + 0.5f * y });
         }
     
         return vertices;

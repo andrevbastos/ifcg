@@ -38,19 +38,22 @@ namespace ifcg {
          */
         GLFWwindow* getGLFWwindow() const;
         /**
-         * @brief Get the height of the window.
+         * @brief Get the current framebuffer height.
          * @return Height in pixels.
          */
         unsigned int getHeight() const;
         /**
-         * @brief Get the width of the window.
+         * @brief Get the current framebuffer width.
          * @return Width in pixels.
          */
         unsigned int getWidth() const;
     private:
+        // Keeps the viewport and the stored dimensions in sync with the framebuffer.
+        static void framebufferSizeCallback(GLFWwindow* window, int width, int height);
+
         // Pointer to the GLFW window instance.
         GLFWwindow* _window;
-        // Window dimensions.
+        // Framebuffer dimensions.
         unsigned int _width;
         unsigned int _height;
     };

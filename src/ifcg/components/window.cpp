@@ -3,8 +3,12 @@
 
 namespace ifcg
 {
-    void framebuffer_size_callback(GLFWwindow* /*window*/, int width, int height)
+    void Window::framebufferSizeCallback(GLFWwindow* window, int width, int height)
     {
+        auto* self = static_cast<Window*>(glfwGetWindowUserPointer(window));
+        self->_width = width;
+        self->_height = height;
+
         glViewport(0, 0, width, height);
     }   
 
@@ -42,13 +46,19 @@ namespace ifcg
         glfwFocusWindow(_window);
 
         glfwMakeContextCurrent(_window);
-        glfwSetFramebufferSizeCallback(_window, framebuffer_size_callback);
+        glfwSetWindowUserPointer(_window, this);
+        glfwSetFramebufferSizeCallback(_window, framebufferSizeCallback);
 
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
         {
             std::cout << "Failed to initialize GLAD" << std::endl;
         } else {
             Context::alive = true;
+
+            // The framebuffer may differ from the requested window size (HiDPI).
+            int fbWidth, fbHeight;
+            glfwGetFramebufferSize(_window, &fbWidth, &fbHeight);
+            framebufferSizeCallback(_window, fbWidth, fbHeight);
         }
     }
 

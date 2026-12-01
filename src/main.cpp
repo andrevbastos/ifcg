@@ -8,13 +8,18 @@
 #include "ifcg/graphics/primitives/cube.hpp"
 #include "ifcg/graphics/primitives/sphere.hpp"
 #include "ifcg/graphics/primitives/pyramid.hpp"
+#include "ifcg/graphics/primitives/square.hpp"
+#include "ifcg/graphics/primitives/circle.hpp"
+#include "ifcg/graphics/primitives/triangle.hpp"
 
 int sequentialExample();
 int parallelExample();
+int example2D();
 
 int main() {
-    // Você pode escolher entre rodar o exemplo sequencial ou paralelo
+    // Você pode escolher entre rodar o exemplo sequencial, paralelo ou 2D
     // return sequentialExample();
+    // return example2D();
     return parallelExample();
 }
 
@@ -30,7 +35,7 @@ int sequentialExample() {
     GLuint shader = renderer.getShaderID();
 
     // 2. Criando Primitivas (Agora com make_shared)
-    auto planet = std::make_shared<Texture>("resources/textures/example.png", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
+    auto planet = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
     auto centralSphere = std::make_shared<Sphere>(20, shader, planet);
     auto leftPyramid = std::make_shared<Pyramid>(shader);
     auto rightCube = std::make_shared<Cube>(shader);
@@ -64,10 +69,10 @@ int sequentialExample() {
 
     // 6. Callbacks de Input
     input.addKeyCallback(Key::RIGHT, KeyAction::HELD, [solarSystem]() {
-        solarSystem->rotate(0.02f, 0.0f, 1.0f, 0.0f);
+        solarSystem->rotate(1.2f * Engine::getDeltaTime(), 0.0f, 1.0f, 0.0f);
     });
     input.addKeyCallback(Key::LEFT, KeyAction::HELD, [solarSystem]() {
-        solarSystem->rotate(0.02f, 0.0f, -1.0f, 0.0f);
+        solarSystem->rotate(1.2f * Engine::getDeltaTime(), 0.0f, -1.0f, 0.0f);
     });
 
     std::cout << "Engine Inicializada com sucesso!" << std::endl;
@@ -76,11 +81,11 @@ int sequentialExample() {
     // 7. Loop Principal
     Engine::loop({
         .loopBody = [&]() {
-            centralSphere->rotate(0.01f, 0.0f, 1.0f, 0.0f);
-            leftPyramid->rotate(0.015f, 1.0f, 0.0f, 0.0f);
+            centralSphere->rotate(0.6f * Engine::getDeltaTime(), 0.0f, 1.0f, 0.0f);
+            leftPyramid->rotate(0.9f * Engine::getDeltaTime(), 1.0f, 0.0f, 0.0f);
             
-            rightCube->rotate(0.01f, 0.0f, 0.0f, 1.0f);
-            satellite->rotate(0.05f, 0.0f, 1.0f, 0.0f);
+            rightCube->rotate(0.6f * Engine::getDeltaTime(), 0.0f, 0.0f, 1.0f);
+            satellite->rotate(3.0f * Engine::getDeltaTime(), 0.0f, 1.0f, 0.0f);
         }
     });
 
@@ -128,20 +133,20 @@ int parallelExample() {
 
     // 4. Callbacks de Input
     input.addKeyCallback(Key::RIGHT, KeyAction::HELD, [scene]() {
-        scene->rotate(0.02f, 0.0f, 1.0f, 0.0f);
+        scene->rotate(1.2f * Engine::getDeltaTime(), 0.0f, 1.0f, 0.0f);
     });
     input.addKeyCallback(Key::LEFT, KeyAction::HELD, [scene]() {
-        scene->rotate(0.02f, 0.0f, -1.0f, 0.0f);
+        scene->rotate(1.2f * Engine::getDeltaTime(), 0.0f, -1.0f, 0.0f);
     });
     
     // 5. Loop Principal: continua na main/render thread
     LoopConfig config {
         .mode = LoopMode::Concurrent,
         .loopBody = [&]() {
-            centralSphere->rotate(0.01f, 0.0f, 1.0f, 0.0f);
+            centralSphere->rotate(0.6f * Engine::getDeltaTime(), 0.0f, 1.0f, 0.0f);
 
             if (asyncMesh) {
-                asyncMesh->rotate(0.02f, 0.0f, 0.0f, 1.0f);
+                asyncMesh->rotate(1.2f * Engine::getDeltaTime(), 0.0f, 0.0f, 1.0f);
             }
         }
     };
@@ -154,5 +159,33 @@ int parallelExample() {
     // 6. Limpeza segura de recursos
     Engine::terminate();
     
+    return 0;
+};
+
+int example2D() {
+    Engine::init(800, 600, "IFCG Engine Showcase");
+    Engine::setup2D("resources/shaders/default2D_vert.glsl", "resources/shaders/default2D_frag.glsl");
+
+    auto& renderer = Engine::getRenderer();
+    GLuint shader = renderer.getShaderID();
+
+    // No 2D, 1 unidade = 1 pixel, com a origem no centro da janela
+    auto texture = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
+    auto square = std::make_shared<Square>(64.0f, 64.0f, shader, texture);
+    auto circle = std::make_shared<Circle>(32.0f, 32, shader);
+    auto triangle = std::make_shared<Triangle>(64.0f, 64.0f, shader);
+
+    circle->translate(-100.0f, 0.0f, 0.0f);
+    triangle->translate(100.0f, 0.0f, 0.0f);
+
+    renderer.addMesh(square);
+    renderer.addMesh(circle);
+    renderer.addMesh(triangle);
+
+    std::cout << "Use WASD para mover a camera e Q/E para o zoom." << std::endl;
+
+    Engine::loop({});
+
+    Engine::terminate();
     return 0;
 };

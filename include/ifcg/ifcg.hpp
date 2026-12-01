@@ -135,6 +135,14 @@ namespace ifcg
 		static void setFramesPerSecond(int fps);
 
 		/**
+		 * @brief Get the time elapsed between the start of the previous and the current frame.
+		 * @details Updated once per loop iteration and limited to 0.1s, so that a stall doesn't cause jumps.
+		 *          Must be called from the thread running the loop.
+		 * @return float Delta time in seconds (0 before the loop starts).
+		 */
+		static float getDeltaTime();
+
+		/**
 		 * @brief Check whether the current code is running on the engine main/render thread.
 		 */
 		static bool isMainThread();
@@ -232,6 +240,15 @@ namespace ifcg
 
 		// Target frame time in seconds (for FPS limiting).
 		static double _frameTimeTarget;
+
+		// Delta time of the current frame, in seconds.
+		static float _deltaTime;
+
+		// Longest delta time reported, in seconds, so that a stall doesn't cause jumps.
+		static constexpr double _maxDeltaTime = 0.1;
+
+		// Sleeps until the frame started at frameStart reaches the target frame time.
+		static void limitFrameRate(double frameStart);
 
 		// Main/render thread support.
 		static std::thread::id _mainThreadId;

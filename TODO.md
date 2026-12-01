@@ -60,7 +60,7 @@ Arquivos:
 - [ ] Fazer `Engine::loop()` respeitar `LoopConfig::mode` ou remover `LoopMode` caso ele não seja necessário.
 - [ ] Revisar/remover `loopP()`: ele transfere operações de renderização para outra thread e não processa eventos da mesma maneira que `loop()`.
 - [ ] Manter geração de dados na worker thread e criação/alteração de objetos OpenGL na main thread.
-- [ ] Medir o início do frame no começo da iteração. Atualmente `startTime` e `endTime` são obtidos consecutivamente no fim, portanto o limitador de FPS não mede o frame completo.
+- [x] Medir o início do frame no começo da iteração.
 - [ ] Reescrever o exemplo assíncrono com `runAsyncThenMain()`: a worker retorna os vetores de vértices/índices e a continuação cria a `Mesh` na main thread.
 
 Conceitos aplicados: lambdas, captura, movimento de resultados e separação de responsabilidades entre threads.

@@ -8,6 +8,8 @@
  */
 #pragma once
 
+#include <optional>
+
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
@@ -20,6 +22,16 @@
 
 namespace ifcg
 {
+	/**
+	 * @enum ProjectionMode
+	 * @brief Projection used by the camera.
+	 * @details Orthographic maps 1 world unit to 1 pixel (at zoom 1), with the origin at the viewport center and Y up.
+	 */
+	enum class ProjectionMode {
+		Perspective,
+		Orthographic
+	};
+
 	/**
 	 * @class Camera
 	 * @brief Represents a 3D camera for navigating the scene.
@@ -38,8 +50,40 @@ namespace ifcg
 		 * @brief Construct a new Camera object.
 		 * @param width Width of the viewport in pixels.
 		 * @param height Height of the viewport in pixels.
+		 * @param mode Projection used by the camera (default: chosen by the renderer, orthographic in 2D and perspective in 3D).
 		 */
-		Camera(int width, int height);
+		Camera(int width, int height, std::optional<ProjectionMode> mode = std::nullopt);
+
+		/**
+		 * @brief Set the projection used when none was given at construction.
+		 * @param mode Default projection.
+		 */
+		void setDefaultProjection(ProjectionMode mode);
+
+		/**
+		 * @brief Get the projection in use.
+		 * @return ProjectionMode The explicit projection, or the default one.
+		 */
+		ProjectionMode getProjectionMode() const;
+
+		/**
+		 * @brief Update the viewport dimensions. Ignores empty sizes (minimized window).
+		 * @param w Width of the viewport in pixels.
+		 * @param h Height of the viewport in pixels.
+		 */
+		void setViewport(int w, int h);
+
+		/**
+		 * @brief Set the orthographic zoom (pixels per world unit). Non-positive values are ignored.
+		 * @param newZoom The new zoom factor.
+		 */
+		void setZoom(float newZoom);
+
+		/**
+		 * @brief Get the orthographic zoom.
+		 * @return float The zoom factor.
+		 */
+		float getZoom() const;
 		
 		/**
 		 * @brief Update the camera's projection and view matrices and send them to the shader.
@@ -53,8 +97,9 @@ namespace ifcg
 		/**
 		 * @brief Process keyboard and mouse input events to control the camera.
 		 * @param window Pointer to the GLFW window for capturing input.
+		 * @param deltaTime Time elapsed since the previous frame, in seconds.
 		 */
-		void inputs(GLFWwindow* window);
+		void inputs(GLFWwindow* window, float deltaTime);
 
 		/**
 		 * @brief Set the camera's position in 3D space.
@@ -126,7 +171,7 @@ namespace ifcg
 
 		/**
 		 * @brief Set a new movement speed for the camera.
-		 * @param newSpeed The new speed value.
+		 * @param newSpeed The new speed, in world units per second (screen pixels per second in 2D).
 		 */
 		void setSpeed(float newSpeed);
 
@@ -146,18 +191,23 @@ namespace ifcg
 		/// Flag to handle the first mouse interaction correctly.
 		bool firstClick = true;
 		
-		/// Euler angle for horizontal rotation.
-		float yaw = -90.0f;
-		/// Euler angle for vertical rotation.
-		float pitch = 0.0f;
-		
 		/// Viewport width.
 		int width;
 		/// Viewport height.
 		int height;
 		
-		/// Movement speed multiplier.
-		float speed = 0.1f;
+		/// Projection explicitly chosen by the user, if any.
+		std::optional<ProjectionMode> projectionMode;
+		/// Projection used when none was chosen.
+		ProjectionMode defaultProjection = ProjectionMode::Perspective;
+		/// Pixels per world unit in the orthographic projection.
+		float zoom = 1.0f;
+
+		/// 2D controls: WASD pans, Q/E zooms.
+		void inputs2D(GLFWwindow* window, float deltaTime);
+
+		/// Movement speed in world units per second (screen pixels per second in 2D).
+		float speed = 6.0f;
 
 		/// Mouse sensitivity multiplier.
 		float sensitivity = 100.0f;
