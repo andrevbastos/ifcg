@@ -3,7 +3,7 @@
  * @author andrevbastos (andrev.bastos28@gmail.com)
  * @brief Header file for the Camera class.
  * @details This file defines the Camera class, which manages 3D view and projection 
- *          matrices, handling user input for movement and rotation.
+ *          matrices. User input is handled by camera controllers.
  * @copyright Copyright (c) 2025
  */
 #pragma once
@@ -36,7 +36,7 @@ namespace ifcg
 	 * @class Camera
 	 * @brief Represents a 3D camera for navigating the scene.
 	 * @details The Camera class computes the view and projection matrices used by OpenGL shaders.
-	 *          It supports basic movement (WASD), elevation, and mouse-based look-around.
+	 *          It doesn't read user input: see CameraController.
 	 */
 	class Camera
 	{
@@ -93,13 +93,6 @@ namespace ifcg
 		 * @param shaderID Shader program ID to update with the camera matrices.
 		 */
 		void update(float FOVdeg, float nearPlane, float farPlane, GLuint shaderID);
-
-		/**
-		 * @brief Process keyboard and mouse input events to control the camera.
-		 * @param window Pointer to the GLFW window for capturing input.
-		 * @param deltaTime Time elapsed since the previous frame, in seconds.
-		 */
-		void inputs(GLFWwindow* window, float deltaTime);
 
 		/**
 		 * @brief Set the camera's position in 3D space.
@@ -165,7 +158,7 @@ namespace ifcg
 
 		/**
 		 * @brief Get the current movement speed of the camera.
-		 * @return float The camera's speed.
+		 * @return float The speed set by setSpeed, or the projection default (300 in orthographic, 6 in perspective).
 		 */
 		float getSpeed() const;
 
@@ -188,9 +181,6 @@ namespace ifcg
 		/// Precomputed view matrix.
 		glm::mat4 view = glm::mat4(1.0f);
 
-		/// Flag to handle the first mouse interaction correctly.
-		bool firstClick = true;
-		
 		/// Viewport width.
 		int width;
 		/// Viewport height.
@@ -203,13 +193,7 @@ namespace ifcg
 		/// Pixels per world unit in the orthographic projection.
 		float zoom = 1.0f;
 
-		/// 2D controls: WASD pans, Q/E zooms.
-		void inputs2D(GLFWwindow* window, float deltaTime);
-
-		/// Movement speed in world units per second (screen pixels per second in 2D).
-		float speed = 6.0f;
-
-		/// Mouse sensitivity multiplier.
-		float sensitivity = 100.0f;
+		/// Movement speed explicitly chosen by the user, if any.
+		std::optional<float> speed;
 	};
 };

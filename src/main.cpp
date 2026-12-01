@@ -33,6 +33,7 @@ int sequentialExample() {
     auto& input = Engine::getInputHandler();
     auto& renderer = Engine::getRenderer();
     GLuint shader = renderer.getShaderID();
+    renderer.setDefaultCamera3DBinds();
 
     // 2. Criando Primitivas (Agora com make_shared)
     auto planet = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
@@ -102,6 +103,7 @@ int parallelExample() {
     auto& input = Engine::getInputHandler();
     auto& renderer = Engine::getRenderer();
     GLuint shader = renderer.getShaderID();
+    renderer.setDefaultCamera3DBinds();
 
     // 2. Criando objetos que pertencem à main/render thread
     auto planet = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
@@ -168,6 +170,7 @@ int example2D() {
 
     auto& renderer = Engine::getRenderer();
     GLuint shader = renderer.getShaderID();
+    renderer.setDefaultCamera2DBinds();
 
     // No 2D, 1 unidade = 1 pixel, com a origem no centro da janela
     auto texture = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
@@ -182,7 +185,7 @@ int example2D() {
     renderer.addMesh(circle);
     renderer.addMesh(triangle);
 
-    std::cout << "Use WASD para mover a camera e Q/E para o zoom." << std::endl;
+    std::cout << "Use WASD ou o botao do meio do mouse para mover a camera e Q/E para o zoom." << std::endl;
 
     Engine::loop({});
 

@@ -175,7 +175,7 @@ namespace ifcg
             processMainThreadTasks();
             config.loopBody();
 
-            _renderer->getCamera().inputs(_window->getGLFWwindow(), _deltaTime);
+            _renderer->updateCamera(_deltaTime);
             _renderer->render();
             _renderer->swapBuffer();
             
@@ -204,7 +204,7 @@ namespace ifcg
             config.afterInputs();
             _renderer->clearBuffer(1.0f, 1.0f, 1.0f, 1.0f);
             config.loopBody();
-            _renderer->getCamera().inputs(_window->getGLFWwindow(), _deltaTime);
+            _renderer->updateCamera(_deltaTime);
             _renderer->render();
             _renderer->swapBuffer();
             config.afterRender();

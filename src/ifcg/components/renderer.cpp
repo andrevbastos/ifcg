@@ -15,7 +15,6 @@ namespace ifcg
         _defaultProjection = ProjectionMode::Orthographic;
         _camera->setDefaultProjection(_defaultProjection);
         _camera->setPosition(glm::vec3(0.0f, 0.0f, -0.5f));
-        _camera->setSpeed(300.0f);
 
         if (glIsEnabled(GL_DEPTH_TEST)) {
             glDisable(GL_DEPTH_TEST);
@@ -95,6 +94,7 @@ namespace ifcg
         
         _shader.reset();
         _camera.reset();
+        _cameraController = nullptr;
         _renderQueue.clear(); 
     }
 
@@ -120,5 +120,30 @@ namespace ifcg
     {
         _camera = cam;
         if (_camera) _camera->setDefaultProjection(_defaultProjection);
+    }
+
+    void Renderer::setCameraController(CameraController controller)
+    {
+        _cameraController = std::move(controller);
+    }
+
+    void Renderer::setDefaultCamera2DBinds(Camera2DBindsConfig config)
+    {
+        setCameraController(makeDefaultCamera2DController(config));
+    }
+
+    void Renderer::setDefaultCamera3DBinds(Camera3DBindsConfig config)
+    {
+        setCameraController(makeDefaultCamera3DController(config));
+    }
+
+    void Renderer::updateCamera(float deltaTime)
+    {
+        if (!_camera || !_cameraController) return;
+
+        // Copies keep both alive if the controller replaces itself or the camera.
+        const auto camera = _camera;
+        const auto controller = _cameraController;
+        controller(*camera, _window.getGLFWwindow(), deltaTime);
     }
 }

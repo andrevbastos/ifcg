@@ -11,6 +11,7 @@
 
 #include <string>
 #include <functional>
+#include <utility>
 #include <vector>
 #include <algorithm>
 #include <iostream>
@@ -18,6 +19,7 @@
 #include "ifcg/components/window.hpp"
 #include "ifcg/common/meshBase.hpp"
 #include "ifcg/graphics/view/camera.hpp"
+#include "ifcg/graphics/view/cameraController.hpp"
 #include "ifcg/shader/shader.hpp"
 
 namespace ifcg
@@ -112,6 +114,31 @@ namespace ifcg
 		Camera& getCamera() const;
 
 		/**
+		 * @brief Set the function that controls the camera, replacing the current one.
+		 * @details No controller is set by default, and setup2D/setup3D remove the current one: call this after them.
+		 * @param controller The new controller. Pass an empty one ({}) to disable camera controls.
+		 */
+		void setCameraController(CameraController controller);
+
+		/**
+		 * @brief Use the default 2D camera controls: WASD or middle mouse drag pans, Q/E zooms.
+		 * @param config Settings of the controls.
+		 */
+		void setDefaultCamera2DBinds(Camera2DBindsConfig config = {});
+
+		/**
+		 * @brief Use the default 3D camera controls: WASD moves, Space/Ctrl changes height, Shift sprints, Q/E turns, left mouse drag looks around.
+		 * @param config Settings of the controls.
+		 */
+		void setDefaultCamera3DBinds(Camera3DBindsConfig config = {});
+
+		/**
+		 * @brief Run the camera controller, if there is one and a camera is active. Called each frame by the engine.
+		 * @param deltaTime Time elapsed since the previous frame, in seconds.
+		 */
+		void updateCamera(float deltaTime);
+
+		/**
 		 * @brief Set the field of view for the perspective projection.
 		 * @param fov The field of view in degrees.
 		 */
@@ -140,6 +167,8 @@ namespace ifcg
 		std::shared_ptr<Shader> _shader;
         // Pointer to the active camera for 3D rendering.
         std::shared_ptr<Camera> _camera;
+		// Controls the active camera each frame (optional).
+		CameraController _cameraController;
         // Pointer to the associated window for rendering context.    
         Window& _window;
 
