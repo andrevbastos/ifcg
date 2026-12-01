@@ -2,14 +2,17 @@
 
 namespace ifcg {
     Mesh::Mesh(const Mesh& other)
-        : _vertices(other._vertices), _indices(other._indices), _shaderID(other._shaderID), _drawMode(other._drawMode), _vbo(other._vertices), _ebo(other._indices)
+        : _vertices(other._vertices), _indices(other._indices), _texture(other._texture),
+        _shaderID(other._shaderID), _drawMode(other._drawMode), _vbo(other._vertices), _ebo(other._indices)
     {
         this->_model = other._model;
+        this->_position = other._position;
         setupMesh();
     };
 
-    Mesh::Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices, GLuint shaderID, GLenum drawMode)
-        : _vertices(vertices), _indices(indices), _shaderID(shaderID), _drawMode(drawMode), _vbo(_vertices), _ebo(_indices)
+    Mesh::Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices, GLuint shaderID, GLenum drawMode, std::shared_ptr<Texture> texture)
+        : _vertices(vertices), _indices(indices), _texture(texture),
+        _shaderID(shaderID), _drawMode(drawMode), _vbo(_vertices), _ebo(_indices)
     {
         setupMesh();
     };
@@ -32,10 +35,20 @@ namespace ifcg {
     void Mesh::draw(glm::mat4 parentModel)
     {
         GLuint modelLoc = glGetUniformLocation(_shaderID, "model");
-        parentModel *= _model;
+        parentModel *= localTransform();
+
+        if (_texture) _texture->bind();
 
         _vao.bind();
+
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(parentModel));
+
+        glUniform1i(glGetUniformLocation(_shaderID, "hasTexture"), _texture != nullptr);
+        if (_texture) {
+            _texture->bind(0);
+            glUniform1i(glGetUniformLocation(_shaderID, "ourTexture"), 0);
+        }
+
         glDrawElements(
             _drawMode,
             _indices.size(),
@@ -51,6 +64,7 @@ namespace ifcg {
         _drawMode = mode; 
     };
 
+
     void Mesh::setupMesh() 
     {
         _vao.bind();
@@ -59,6 +73,7 @@ namespace ifcg {
 
         _vao.linkAttrib(_vbo, 0, 3, GL_FLOAT, sizeof(Vertex), (void*)offsetof(Vertex, x));
         _vao.linkAttrib(_vbo, 1, 4, GL_FLOAT, sizeof(Vertex), (void*)offsetof(Vertex, r));
+        _vao.linkAttrib(_vbo, 2, 2, GL_FLOAT, sizeof(Vertex), (void*)offsetof(Vertex, s));
 
         _vao.unbind();
         _vbo.unbind();

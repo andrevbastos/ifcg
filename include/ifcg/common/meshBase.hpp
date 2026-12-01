@@ -6,7 +6,6 @@
  */
 #pragma once
 
-#include <string>
 #include <memory>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -88,6 +87,26 @@ namespace ifcg
          */
         void reflect(bool refX, bool refY, bool refZ = false);
 
+        /**
+         * @brief Gets the position of the mesh in 3D space.
+         * @return glm::vec3 The current position of the mesh.
+         */
+        glm::vec3 getPosition() const;
+        /**
+         * @brief Sets the position of the mesh in 3D space.
+         * @param x X-coordinate.
+         * @param y Y-coordinate.
+         * @param z Z-coordinate. Default is 0.0f.
+         */
+        void setPosition(float x, float y, float z = 0.0f);
+        /**
+         * @brief Translates over the current position vector.
+         * @param tX X-axis translation.
+         * @param tY Y-axis translation.
+         * @param tZ Z-axis translation. Default is 0.0f.
+         */
+        void translateLocal(float tX, float tY, float tZ = 0.0f);
+
     protected:
         /**
          * @brief Model transformation matrix.
@@ -95,5 +114,16 @@ namespace ifcg
          * It is initialized to the identity matrix.
          */
         glm::mat4 _model = glm::mat4(1.0f);
+
+        /**
+         * @brief Translation applied after the model matrix, in the parent's space.
+         */
+        glm::vec3 _position = glm::vec3(0.0f);
+
+        /**
+         * @brief Get the full local transformation (position * model).
+         * @return glm::mat4 The model matrix translated by the mesh's position.
+         */
+        glm::mat4 localTransform() const;
     };
 }

@@ -1,4 +1,5 @@
 #include "ifcg/shader/vbo.hpp"
+#include "ifcg/components/context.hpp"
 
 namespace vbo
 {
@@ -12,7 +13,9 @@ namespace vbo
 
     VBO::~VBO()
     {
-        glDeleteBuffers(1, &_id);
+        if (ifcg::Context::alive) {
+            glDeleteBuffers(1, &_id);
+        }
     }
 
     void VBO::bind()

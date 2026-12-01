@@ -4,6 +4,8 @@ file(GLOB_RECURSE IFCG_CORE_SOURCES
 )
 # Adiciona o GLAD manualmente (arquivo .c)
 list(APPEND IFCG_CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/glad/glad.c")
+# Adiciona a implementação do stb_image
+list(APPEND IFCG_CORE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/stb_impl.cpp")
 
 # Cria a biblioteca estática com a lógica da Engine
 add_library(ifcg_core STATIC ${IFCG_CORE_SOURCES})

@@ -24,8 +24,9 @@ namespace ifcg
          * @brief Construct a new Circle object.
          * @param precision Number of segments used to approximate the circle.
          * @param shaderID Shader program ID to use for rendering.
+         * @param texture Texture of the mesh (default: nullptr, uses vertex colors).
          */
-        Circle(int precision, GLuint shaderID);
+        Circle(int precision, GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
     private:
         /**
          * @brief Generates vertex data for the circle.

@@ -3,18 +3,20 @@
 
 namespace ifcg
 {
-    Circle::Circle(int precision, GLuint shaderID)
+    Circle::Circle(int precision, GLuint shaderID, std::shared_ptr<Texture> texture)
         : Mesh(
             Circle::vertices(precision),
             Circle::indices(precision),
-            shaderID
+            shaderID,
+            GL_TRIANGLES,
+            texture
         ) {}
 
     std::vector<Vertex> Circle::vertices(int precision) {
         std::vector<Vertex> vertices;
         vertices.reserve(precision + 1);
         
-        vertices.push_back(Vertex{ 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f });
+        vertices.push_back(Vertex{ 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.5f, 0.5f });
     
         float angleStep = 2.0f * 3.1415926f / precision;
         
@@ -41,7 +43,7 @@ namespace ifcg
                 default: r = 1; g = 0; b = q;
             }
 
-            vertices.push_back(Vertex{ x, y, 0.0f, r, g, b, 1.0f });
+            vertices.push_back(Vertex{ x, y, 0.0f, r, g, b, 1.0f, 0.5f + 0.5f * x, 0.5f + 0.5f * y });
         }
     
         return vertices;

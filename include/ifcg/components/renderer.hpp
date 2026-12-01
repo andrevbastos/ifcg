@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <string>
 #include <functional>
 #include <vector>
 #include <algorithm>
@@ -39,9 +40,21 @@ namespace ifcg
 		 */
 		void setup2D();
 		/**
+		 * @brief Setup the 2D rendering environment with custom shaders.
+		 * @param vertexPath Path to the vertex shader source file (absolute, or relative to the working directory).
+		 * @param fragmentPath Path to the fragment shader source file (absolute, or relative to the working directory).
+		 */
+		void setup2D(const std::string& vertexPath, const std::string& fragmentPath);
+		/**
 		 * @brief Setup the 3D rendering environment.
 		 */
 		void setup3D();
+		/**
+		 * @brief Setup the 3D rendering environment with custom shaders.
+		 * @param vertexPath Path to the vertex shader source file (absolute, or relative to the working directory).
+		 * @param fragmentPath Path to the fragment shader source file (absolute, or relative to the working directory).
+		 */
+		void setup3D(const std::string& vertexPath, const std::string& fragmentPath);
 
         /**
 		 * @brief Adds a mesh to the render queue.

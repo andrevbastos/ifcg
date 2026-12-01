@@ -22,7 +22,8 @@ namespace ifcg
         /**
          * @brief Construct a new Pyramid object
          * @param shaderID Shader program ID used for rendering.
+         * @param texture Texture of the mesh (default: nullptr, uses vertex colors).
          */
-        Pyramid(GLuint shaderID);
+        Pyramid(GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
     };
 }

@@ -39,4 +39,20 @@ namespace ifcg
         if (refZ)
             _model = glm::scale(_model, glm::vec3(1.0f, 1.0f, -1.0f));
     };
+
+    glm::vec3 MeshBase::getPosition() const {
+        return _position;
+    };
+
+    void MeshBase::setPosition(float x, float y, float z) {
+        _position = glm::vec3(x, y, z);
+    };
+
+    void MeshBase::translateLocal(float tX, float tY, float tZ) {
+        _position += glm::vec3(tX, tY, tZ);
+    };
+
+    glm::mat4 MeshBase::localTransform() const {
+        return glm::translate(glm::mat4(1.0f), _position) * _model;
+    };
 };

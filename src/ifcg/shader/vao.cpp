@@ -1,4 +1,5 @@
 #include "ifcg/shader/vao.hpp"
+#include "ifcg/components/context.hpp"
 
 namespace vao
 {
@@ -10,7 +11,9 @@ namespace vao
     
     VAO::~VAO()
     {
-        glDeleteVertexArrays(1, &_id);
+        if (ifcg::Context::alive) {
+            glDeleteVertexArrays(1, &_id);
+        }
     }
     
     void VAO::linkAttrib(VBO& vbo, GLuint layout, GLuint numComponents, GLenum type, GLsizeiptr stride, void* offset)

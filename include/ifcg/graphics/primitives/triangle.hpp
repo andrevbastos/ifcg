@@ -22,7 +22,8 @@ namespace ifcg
         /**
          * @brief Construct a new Triangle object.
          * @param shaderID Shader program ID to use for rendering.
+         * @param texture Texture of the mesh (default: nullptr, uses vertex colors).
          */
-        Triangle(GLuint shaderID);
+        Triangle(GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
     };
 }

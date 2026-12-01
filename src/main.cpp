@@ -23,15 +23,15 @@ using namespace ifcg;
 int sequentialExample() {
     // 1. Inicialização e Janela
     Engine::init(800, 600, "IFCG Engine Showcase");
-    Engine::setup3D();
+    Engine::setup3D("resources/shaders/default3D_vert.glsl", "resources/shaders/default3D_frag.glsl");
 
     auto& input = Engine::getInputHandler();
     auto& renderer = Engine::getRenderer();
     GLuint shader = renderer.getShaderID();
 
     // 2. Criando Primitivas (Agora com make_shared)
-    auto centralSphere = std::make_shared<Sphere>(20, shader);
-    centralSphere->setDrawMode(GL_LINE_LOOP);
+    auto planet = std::make_shared<Texture>("resources/textures/example.png", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
+    auto centralSphere = std::make_shared<Sphere>(20, shader, planet);
     auto leftPyramid = std::make_shared<Pyramid>(shader);
     auto rightCube = std::make_shared<Cube>(shader);
 
@@ -92,15 +92,15 @@ int sequentialExample() {
 int parallelExample() {
     // 1. Inicialização e Janela
     Engine::init(800, 600, "IFCG Engine Showcase");
-    Engine::setup3D();
+    Engine::setup3D("resources/shaders/default3D_vert.glsl", "resources/shaders/default3D_frag.glsl");
 
     auto& input = Engine::getInputHandler();
     auto& renderer = Engine::getRenderer();
     GLuint shader = renderer.getShaderID();
 
     // 2. Criando objetos que pertencem à main/render thread
-    auto centralSphere = std::make_shared<Sphere>(20, shader);
-    centralSphere->setDrawMode(GL_LINE_LOOP);
+    auto planet = std::make_shared<Texture>("resources/textures/example.jpg", TextureSettings{ .wrapping = GL_CLAMP_TO_EDGE });
+    auto centralSphere = std::make_shared<Sphere>(20, shader, planet);
 
     auto scene = std::make_shared<MeshTree>();
     scene->translate(0.0f, 0.0f, -10.0f);

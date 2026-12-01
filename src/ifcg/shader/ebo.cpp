@@ -1,4 +1,5 @@
 #include "ifcg/shader/ebo.hpp"
+#include "ifcg/components/context.hpp"
 
 namespace ebo
 {
@@ -12,7 +13,9 @@ namespace ebo
 
     EBO::~EBO()
     {
-        glDeleteBuffers(1, &ID);
+        if (ifcg::Context::alive) {
+            glDeleteBuffers(1, &ID);
+        }
     }
 
     void EBO::bind()

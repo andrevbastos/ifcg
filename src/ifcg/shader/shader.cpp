@@ -1,4 +1,5 @@
 #include "ifcg/shader/shader.hpp"
+#include "ifcg/components/context.hpp"
 
 namespace shader
 {
@@ -61,7 +62,9 @@ namespace shader
 
 	void Shader::terminate()
 	{
-		glDeleteProgram(id);
+		if (ifcg::Context::alive) {
+			glDeleteProgram(id);
+		}
 	};
 
 	void Shader::compileErrors(unsigned int shader, const char* type)

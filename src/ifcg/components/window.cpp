@@ -1,4 +1,5 @@
 #include "ifcg/components/window.hpp"
+#include "ifcg/components/context.hpp"
 
 namespace ifcg
 {
@@ -46,6 +47,8 @@ namespace ifcg
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
         {
             std::cout << "Failed to initialize GLAD" << std::endl;
+        } else {
+            Context::alive = true;
         }
     }
 
@@ -53,6 +56,7 @@ namespace ifcg
     {
         if (_window)
         {
+            Context::alive = false;
             glfwDestroyWindow(_window);
             glfwTerminate();
         } else {

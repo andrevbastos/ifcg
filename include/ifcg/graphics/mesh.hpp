@@ -13,6 +13,7 @@
 
 #include "ifcg/components/error.hpp"
 #include "ifcg/common/meshBase.hpp"
+#include "ifcg/graphics/texture.hpp"
 #include "ifcg/shader/shader.hpp"
 #include "ifcg/shader/vao.hpp"
 #include "ifcg/shader/vbo.hpp"
@@ -33,8 +34,9 @@ namespace ifcg {
          * @param indices Vector of indices for indexed drawing.
          * @param shaderID The ID of the shader program to use for rendering.
          * @param drawMode OpenGL primitive draw mode (default: GL_TRIANGLES).
+         * @param texture Texture shared by the mesh and its duplicates (default: nullptr, no texture).
          */
-        Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices, GLuint shaderID, GLenum drawMode = GL_TRIANGLES);
+        Mesh(std::vector<Vertex> vertices, std::vector<GLuint> indices, GLuint shaderID, GLenum drawMode = GL_TRIANGLES, std::shared_ptr<Texture> texture = nullptr);
         
         /**
          * @brief Copy constructor for Mesh.
@@ -60,12 +62,13 @@ namespace ifcg {
          */
         std::vector<GLuint> getIndices() const;
 
+        
         /**
          * @brief Draw the mesh using its current transformation and shader.
          * @param parentModel The transformation matrix of the parent (default: identity).
          */
         void draw(glm::mat4 parentModel = glm::mat4(1.0f)) override;
-
+        
         /**
          * @brief Set the OpenGL draw mode.
          * @param mode The primitive mode (e.g., GL_TRIANGLES, GL_LINES).
@@ -78,21 +81,23 @@ namespace ifcg {
          */
         void setupMesh();
 
-        /// Internal storage for vertices.
+        // Internal storage for vertices.
         std::vector<Vertex> _vertices;
-        /// Internal storage for indices.
+        // Internal storage for indices.
         std::vector<GLuint> _indices;
+        // Texture of the mesh.
+        std::shared_ptr<Texture> _texture;
         
-        /// Shader program ID.
+        // Shader program ID.
         GLuint _shaderID;
-        /// OpenGL primitive draw mode.
+        // OpenGL primitive draw mode.
         GLenum _drawMode;
 
-        /// Vertex Array Object.
+        // Vertex Array Object.
         VAO _vao;
-        /// Vertex Buffer Object.
+        // Vertex Buffer Object.
         VBO _vbo;
-        /// Element Buffer Object.
+        // Element Buffer Object.
         EBO _ebo;
     };
 };

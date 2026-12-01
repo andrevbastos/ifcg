@@ -6,7 +6,11 @@ namespace ifcg
         : _renderQueue({}), _window(win) {}
 
     void Renderer::setup2D() {
-        _shader = std::make_shared<Shader>("../resources/shaders/default2D_vert.glsl", "../resources/shaders/default2D_frag.glsl");
+        setup2D("../resources/shaders/default2D_vert.glsl", "../resources/shaders/default2D_frag.glsl");
+    }
+
+    void Renderer::setup2D(const std::string& vertexPath, const std::string& fragmentPath) {
+        _shader = std::make_shared<Shader>(vertexPath.c_str(), fragmentPath.c_str());
         _camera = std::make_shared<Camera>(_window.getWidth(), _window.getHeight());
         _camera->setPosition(glm::vec3(0.0f, 0.0f, -0.5f));
 
@@ -19,7 +23,11 @@ namespace ifcg
     }
 
     void Renderer::setup3D() {
-        _shader = std::make_shared<Shader>("../resources/shaders/default3D_vert.glsl", "../resources/shaders/default3D_frag.glsl");
+        setup3D("../resources/shaders/default3D_vert.glsl", "../resources/shaders/default3D_frag.glsl");
+    }
+
+    void Renderer::setup3D(const std::string& vertexPath, const std::string& fragmentPath) {
+        _shader = std::make_shared<Shader>(vertexPath.c_str(), fragmentPath.c_str());
         _camera = std::make_shared<Camera>(_window.getWidth(), _window.getHeight());
         _camera->setPosition(glm::vec3(0.0f, 0.0f, 5.0f));
 

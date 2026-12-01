@@ -59,10 +59,20 @@ namespace ifcg
         _renderer->reset();
         _renderer->setup2D();
     };
+
+    void Engine::setup2D(const std::string& vertexPath, const std::string& fragmentPath) {
+        _renderer->reset();
+        _renderer->setup2D(vertexPath, fragmentPath);
+    };
 		
     void Engine::setup3D() {
         _renderer->reset();
         _renderer->setup3D();
+    };
+
+    void Engine::setup3D(const std::string& vertexPath, const std::string& fragmentPath) {
+        _renderer->reset();
+        _renderer->setup3D(vertexPath, fragmentPath);
     };
 
     Context& Engine::getContext() { 
@@ -210,17 +220,22 @@ namespace ifcg
     void Engine::terminate() {
         _taskMaster.reset();
         _keys.reset();
+
+        // Pending tasks may hold meshes, so they must die while the context is alive.
+        {
+            std::queue<std::function<void()>> pending;
+            {
+                std::lock_guard<std::mutex> lock(_mainThreadQueueMutex);
+                std::swap(_mainThreadQueue, pending);
+            }
+        }
+
         _renderer.reset();
         _window.reset();
+
         if (_context) {
             _context->terminate();
             _context.reset();
-        }
-
-        {
-            std::lock_guard<std::mutex> lock(_mainThreadQueueMutex);
-            std::queue<std::function<void()>> empty;
-            std::swap(_mainThreadQueue, empty);
         }
 
         _instance.reset();

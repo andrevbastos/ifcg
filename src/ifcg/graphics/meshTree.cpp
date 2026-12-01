@@ -4,6 +4,7 @@ namespace ifcg
 {
     MeshTree::MeshTree(const MeshTree& other) {
         this->_model = other._model;
+        this->_position = other._position;
         for (const auto& child : other._children) {
             this->addChild(child->duplicate());
         }
@@ -20,7 +21,7 @@ namespace ifcg
     }
 
     void MeshTree::draw(glm::mat4 parentModel) {
-        parentModel *= this->_model;
+        parentModel *= localTransform();
         for (const auto& child : _children) {
             if (child) {
                 child->draw(parentModel);

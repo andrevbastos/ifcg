@@ -23,7 +23,8 @@ namespace ifcg
         /**
          * @brief Construct a new Cube object.
          * @param shaderID Shader program ID to use for rendering.
+         * @param texture Texture of the mesh (default: nullptr, uses vertex colors).
          */
-        Cube(GLuint shaderID);
+        Cube(GLuint shaderID, std::shared_ptr<Texture> texture = nullptr);
     };
 }
